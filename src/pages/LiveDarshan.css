@@ -1,0 +1,350 @@
+.player-container {
+  display: grid;
+  grid-template-columns: 1fr 350px;
+  gap: 30px;
+  margin-top: 40px;
+}
+
+.video-player {
+  position: relative;
+  background: black;
+  border-radius: 15px;
+  overflow: hidden;
+  aspect-ratio: 16/9;
+}
+
+.live-feed {
+  width: 100%;
+  height: 100%;
+  border: none;
+  opacity: 1; /* Removed dimming for better visibility */
+}
+
+.video-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  padding: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 2;
+  background: linear-gradient(to bottom, rgba(0,0,0,0.5), transparent);
+}
+
+.live-tag {
+  background: #FF0000;
+  color: white;
+  padding: 4px 12px;
+  border-radius: 4px;
+  font-weight: 700;
+  font-size: 0.8rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  background: white;
+  border-radius: 50%;
+  animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+  0% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.5); opacity: 0.5; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.viewer-count, .camera-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: white;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+}
+
+.player-controls {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  padding: 20px;
+  background: linear-gradient(to top, rgba(0,0,0,0.7), transparent);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.control-btn {
+  background: transparent;
+  color: white;
+  padding: 10px;
+  transition: var(--transition);
+}
+
+.control-btn:hover {
+  transform: scale(1.1);
+}
+
+.camera-switcher {
+  padding: 30px;
+  background: rgba(0,0,0,0.2);
+}
+
+.camera-switcher h3 {
+  font-size: 1.1rem;
+  margin-bottom: 20px;
+  color: var(--text-gold);
+}
+
+.cam-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.cam-btn {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+  padding: 10px;
+  background: rgba(255,255,255,0.03);
+  border-radius: 10px;
+  text-align: left;
+  transition: var(--transition);
+  color: var(--text-ivory);
+}
+
+.cam-btn:hover, .cam-btn.active {
+  background: var(--glass);
+  border: 1px solid var(--primary);
+}
+
+.cam-preview {
+  width: 70px;
+  height: 45px;
+  background: rgba(212, 175, 55, 0.1);
+  border: 1px solid rgba(212, 175, 55, 0.2);
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.6rem;
+  color: var(--text-gold);
+  flex-shrink: 0;
+}
+
+.cam-name {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.cam-loc {
+  font-size: 0.7rem;
+  color: var(--text-dim);
+}
+
+.mt-50 { margin-top: 50px; }
+.mt-15 { margin-top: 15px; }
+
+.darshan-info-box {
+  padding: 30px;
+}
+
+.info-content {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+}
+
+.info-icon {
+  color: var(--primary);
+  flex-shrink: 0;
+}
+
+.info-content h4 {
+  margin-bottom: 5px;
+}
+
+.info-content p {
+  color: var(--text-dim);
+  font-size: 0.9rem;
+}
+
+@media (max-width: 1200px) {
+  .player-container {
+    grid-template-columns: 1fr 300px;
+    gap: 20px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .player-container { 
+    grid-template-columns: 1fr; 
+    gap: 20px; 
+  }
+  .camera-switcher { 
+    padding: 20px;
+    border-radius: 15px;
+    background: var(--glass);
+    order: 2; /* Ensure switcher comes after video */
+  }
+  .cam-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+    gap: 15px;
+  }
+  .cam-btn {
+    width: 100%;
+  }
+}
+
+
+@media (max-width: 768px) {
+  .player-container { margin-top: 15px; gap: 15px; }
+  .video-player { border-radius: 12px; }
+  .video-overlay {
+    padding: 10px;
+  }
+  .live-tag {
+    padding: 3px 8px;
+    font-size: 0.65rem;
+  }
+  .viewer-count, .camera-label {
+    font-size: 0.7rem;
+  }
+  .player-controls {
+    padding: 10px;
+    background: linear-gradient(to top, rgba(0,0,0,0.95), transparent);
+  }
+  .control-btn { padding: 6px; }
+  .ld-vol-wrap {
+    display: none;
+  }
+  .cam-btn {
+    flex: 0 0 200px;
+  }
+  .darshan-info-box {
+    padding: 20px;
+  }
+  .info-content {
+    flex-direction: column;
+    text-align: center;
+    gap: 15px;
+  }
+}
+
+@media (max-width: 480px) {
+  .player-container { gap: 10px; margin-top: 10px; }
+  .video-player { border-radius: 8px; }
+  .cam-list {
+    grid-template-columns: 1fr;
+  }
+  .cam-btn { padding: 8px; gap: 10px; }
+  .cam-preview { width: 60px; height: 40px; font-size: 0.55rem; }
+  .cam-name { font-size: 0.75rem; }
+  .cam-loc { font-size: 0.65rem; }
+  .camera-switcher h3 { font-size: 0.9rem; margin-bottom: 10px; }
+}
+
+/* ── LiveDarshan extras ───────────────── */
+.control-btn.active { color: var(--secondary); }
+
+/* Volume slider */
+.ld-vol-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: white;
+}
+.ld-vol-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 90px;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255,255,255,0.3);
+  outline: none;
+}
+.ld-vol-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  background: var(--primary, #FF9933);
+  border-radius: 50%;
+  cursor: pointer;
+}
+.ld-vol-label {
+  font-size: 0.75rem;
+  color: rgba(255,255,255,0.7);
+  min-width: 32px;
+}
+
+/* Settings panel */
+.ld-settings-panel {
+  position: absolute;
+  bottom: 70px;
+  right: 20px;
+  padding: 16px;
+  border-radius: 12px;
+  z-index: 10;
+  min-width: 160px;
+}
+.ld-settings-panel p { font-size: 0.8rem; color: rgba(255,255,255,0.6); margin-bottom: 10px; }
+.ld-quality-btn {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  color: var(--text-ivory, #fff);
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.ld-quality-btn:hover { background: rgba(255,255,255,0.08); color: var(--primary, #FF9933); }
+
+/* Fullscreen */
+.ld-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 8000;
+  border-radius: 0 !important;
+  margin: 0;
+  grid-template-columns: 1fr 300px;
+}
+
+/* Toast */
+.ld-toast {
+  position: fixed;
+  top: 90px;
+  right: 24px;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 18px;
+  border-radius: 12px;
+  font-size: 0.88rem;
+  background: rgba(76,175,80,0.18);
+  border: 1px solid rgba(76,175,80,0.4);
+  color: #a8f0a8;
+  backdrop-filter: blur(20px);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  animation: toastIn 0.3s ease;
+}
+.ld-toast button { background: none; border: none; cursor: pointer; color: inherit; margin-left: 4px; }
+@keyframes toastIn {
+  from { opacity: 0; transform: translateX(30px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+

@@ -1,0 +1,269 @@
+.donation-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 40px;
+  margin-top: 50px;
+}
+
+.donation-form-container {
+  padding: 40px;
+}
+
+.donation-form h3 {
+  font-size: 1.8rem;
+  margin-bottom: 30px;
+  text-align: center;
+}
+
+.form-group {
+  margin-bottom: 25px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 10px;
+  font-weight: 600;
+  color: var(--text-dim);
+}
+
+.type-selector {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+}
+
+.type-card {
+  padding: 15px;
+  border: 1px solid var(--glass-border);
+  border-radius: 10px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: var(--transition);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.type-card:hover {
+  background: var(--glass);
+}
+
+.type-card.active {
+  border-color: var(--primary);
+  background: rgba(255, 153, 51, 0.1);
+}
+
+.type-icon {
+  font-size: 1.5rem;
+  margin-bottom: 5px;
+}
+
+.type-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.amount-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.currency {
+  position: absolute;
+  left: 20px;
+  font-size: 1.2rem;
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.amount-input-wrapper input {
+  width: 100%;
+  padding: 15px 15px 15px 45px;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: 10px;
+  color: white;
+  font-size: 1.2rem;
+  font-weight: 700;
+  outline: none;
+}
+
+.amount-presets {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.amount-presets button {
+  flex: 1;
+  padding: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--glass-border);
+  border-radius: 5px;
+  color: var(--text-ivory);
+  font-size: 0.8rem;
+  transition: var(--transition);
+}
+
+.amount-presets button:hover {
+  background: var(--primary);
+  color: white;
+}
+
+.form-group input[type="text"] {
+  width: 100%;
+  padding: 15px;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: 10px;
+  color: white;
+  outline: none;
+}
+
+.full-width {
+  width: 100%;
+  margin-top: 10px;
+}
+
+.secure-text {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-size: 0.7rem;
+  color: var(--text-dim);
+  margin-top: 15px;
+}
+
+.donation-info {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.info-card {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.info-icon {
+  color: var(--secondary);
+  margin-bottom: 10px;
+}
+
+.e-hundi-promo {
+  background: linear-gradient(135deg, rgba(255, 153, 51, 0.1), rgba(212, 175, 55, 0.1));
+  padding: 30px;
+  border-radius: 15px;
+  text-align: center;
+  border: 1px solid var(--primary);
+}
+
+.qr-placeholder {
+  width: 150px;
+  height: 150px;
+  background: white;
+  margin: 20px auto;
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.qr-inner {
+  width: 100%;
+  height: 100%;
+  border: 2px solid #333;
+  color: #333;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.8rem;
+}
+
+/* Success State */
+.success-icon {
+  font-size: 4rem;
+  margin-bottom: 20px;
+}
+
+.spinner {
+  width: 50px;
+  height: 50px;
+  border: 5px solid var(--glass-border);
+  border-top: 5px solid var(--primary);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin: 0 auto 20px;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 992px) {
+  .donation-grid {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+  .donation-form-container {
+    padding: 30px 20px;
+  }
+}
+
+@media (max-width: 768px) {
+  .donation-form h3 {
+    font-size: 1.5rem;
+  }
+  .type-selector {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .amount-presets {
+    flex-wrap: wrap;
+  }
+  .amount-presets button {
+    flex: 1 1 40%;
+  }
+  .e-hundi-promo {
+    padding: 20px;
+  }
+  .qr-placeholder {
+    width: 120px;
+    height: 120px;
+  }
+}
+
+@media (max-width: 480px) {
+  .type-selector {
+    grid-template-columns: 1fr;
+  }
+  .donation-form h3 {
+    font-size: 1.3rem;
+  }
+  .donation-info {
+    gap: 15px;
+  }
+}
+
+/* ── Donation extras ──────────────────── */
+.receipt-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px 18px;
+  border-radius: 12px;
+  background: rgba(76,175,80,0.15);
+  border: 1px solid rgba(76,175,80,0.35);
+  color: #a8f0a8;
+  font-size: 0.9rem;
+  text-align: left;
+  line-height: 1.5;
+}
+.mt-20 { margin-top: 20px; }

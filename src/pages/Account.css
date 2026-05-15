@@ -1,0 +1,444 @@
+.account-page {
+  min-height: 100vh;
+  background: var(--bg-dark);
+}
+
+.account-grid {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 30px;
+  margin-top: 40px;
+}
+
+.account-sidebar {
+  padding: 30px;
+  height: fit-content;
+}
+
+.user-info {
+  text-align: center;
+  margin-bottom: 30px;
+  padding-bottom: 30px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.user-avatar {
+  width: 80px;
+  height: 80px;
+  background: var(--primary-gradient);
+  border-radius: 50%;
+  margin: 0 auto 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36px;
+  border: 2px solid var(--gold);
+}
+
+.user-info h3 {
+  color: var(--gold);
+  margin-bottom: 5px;
+}
+
+.user-info p {
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.account-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.account-nav button {
+  background: none;
+  border: none;
+  color: rgba(255, 255, 255, 0.7);
+  padding: 12px 20px;
+  border-radius: 10px;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.account-nav button:hover,
+.account-nav button.active {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--secondary);
+}
+
+.logout-btn {
+  margin-top: 20px;
+  color: #ff4d4d !important;
+}
+
+.account-content {
+  padding: 40px;
+}
+
+.account-content h2 {
+  margin-bottom: 30px;
+  color: var(--gold);
+}
+
+/* Bookings List */
+.bookings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.booking-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px;
+  border-radius: 15px;
+}
+
+.b-info h3 {
+  margin: 0 0 5px 0;
+  font-size: 1.1rem;
+}
+
+.b-meta {
+  display: flex;
+  gap: 15px;
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.b-meta span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.b-status-tag {
+  background: rgba(76, 175, 80, 0.2);
+  color: #4CAF50;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+/* Wishlist */
+.wishlist-empty {
+  padding: 60px 0;
+}
+
+.wishlist-empty .empty-icon {
+  margin-bottom: 20px;
+  color: var(--gold);
+  opacity: 0.3;
+}
+
+.wishlist-empty p {
+  margin-bottom: 25px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+/* Settings */
+.settings-options {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+}
+
+.setting-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.s-info h4 {
+  margin: 0 0 5px 0;
+  color: var(--text-ivory);
+}
+
+.s-info p {
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+/* Toggle Switch */
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 50px;
+  height: 24px;
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(255, 255, 255, 0.1);
+  transition: .4s;
+  border-radius: 24px;
+}
+
+.slider:before {
+  position: absolute;
+  content: "";
+  height: 18px;
+  width: 18px;
+  left: 3px;
+  bottom: 3px;
+  background-color: white;
+  transition: .4s;
+  border-radius: 50%;
+}
+
+input:checked + .slider {
+  background: var(--primary-gradient);
+}
+
+input:checked + .slider:before {
+  transform: translateX(26px);
+}
+
+.profile-form {
+  display: grid;
+  gap: 22px;
+  max-width: 600px;
+}
+
+/* Form group label */
+.profile-form .form-group label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.55);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* All text/email/tel inputs inside the profile form */
+.profile-form .form-group input {
+  display: block;
+  width: 100%;
+  padding: 14px 18px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 12px;
+  color: #fff;
+  font-size: 0.95rem;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.25s, background 0.25s, box-shadow 0.25s;
+  box-sizing: border-box;
+}
+
+.profile-form .form-group input:focus {
+  border-color: var(--gold, #D4AF37);
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.15);
+}
+
+.profile-form .form-group input::placeholder {
+  color: rgba(255, 255, 255, 0.3);
+}
+
+
+/* Status tag colour variants */
+.b-status-tag.confirmed  { background: rgba(76,175,80,0.2);  color: #4CAF50; }
+.b-status-tag.upcoming   { background: rgba(255,193,7,0.2);   color: #FFC107; }
+.b-status-tag.cancelled  { background: rgba(244,67,54,0.2);   color: #F44336; }
+
+/* s-info icon alignment */
+.s-info h4 {
+  margin: 0 0 5px 0;
+  color: var(--text-ivory);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ── Toast ─────────────────────────────── */
+.acc-toast {
+  position: fixed;
+  top: 90px;
+  right: 24px;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 20px;
+  border-radius: 12px;
+  font-size: 0.92rem;
+  font-weight: 500;
+  backdrop-filter: blur(20px);
+  animation: toastIn 0.35s ease;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  max-width: 360px;
+}
+.acc-toast--success {
+  background: rgba(76,175,80,0.18);
+  border: 1px solid rgba(76,175,80,0.4);
+  color: #a8f0a8;
+}
+.acc-toast--error {
+  background: rgba(244,67,54,0.18);
+  border: 1px solid rgba(244,67,54,0.4);
+  color: #ffb3b3;
+}
+.acc-toast-close {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: inherit;
+  margin-left: auto;
+  padding: 0;
+  line-height: 1;
+}
+@keyframes toastIn {
+  from { opacity: 0; transform: translateX(40px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* ── Modal backdrop ────────────────────── */
+.acc-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.65);
+  backdrop-filter: blur(6px);
+  z-index: 9000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: fadeIn 0.2s ease;
+}
+@keyframes fadeIn { from{opacity:0} to{opacity:1} }
+
+.acc-modal {
+  width: 100%;
+  max-width: 460px;
+  border-radius: 20px;
+  overflow: hidden;
+  animation: slideUp 0.3s ease;
+}
+@keyframes slideUp {
+  from { opacity:0; transform:translateY(30px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+
+.acc-modal-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 22px 24px;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+  color: var(--gold);
+}
+.acc-modal-header h3 { margin: 0; flex: 1; }
+.acc-modal-close {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: rgba(255,255,255,0.5);
+  padding: 4px;
+  border-radius: 6px;
+  transition: color 0.2s;
+}
+.acc-modal-close:hover { color: #fff; }
+
+/* ── Receipt body ──────────────────────── */
+.acc-receipt-body {
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.acc-receipt-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+  font-size: 0.9rem;
+}
+.acc-receipt-row span:first-child { color: rgba(255,255,255,0.5); }
+.acc-receipt-row strong { color: var(--text-ivory); }
+
+/* ── 2FA Setup ─────────────────────────── */
+.twofa-setup {
+  padding: 20px;
+  border-radius: 14px;
+  margin-top: -10px;
+}
+.twofa-setup p { margin-bottom: 16px; font-size: 0.9rem; color: rgba(255,255,255,0.7); }
+.twofa-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.twofa-input {
+  flex: 1;
+  min-width: 140px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.2);
+  background: rgba(255,255,255,0.06);
+  color: #fff;
+  font-size: 1.1rem;
+  letter-spacing: 6px;
+  text-align: center;
+}
+.twofa-input:focus { outline: none; border-color: var(--gold); }
+
+/* utils */
+.w-full  { width: 100%; }
+.mt-20   { margin-top: 20px; }
+
+@media (max-width: 992px) {
+  .account-grid { grid-template-columns: 1fr; gap: 20px; }
+  .account-sidebar { padding: 20px; }
+  .account-content { padding: 30px 20px; }
+  .user-info { display: flex; align-items: center; gap: 15px; text-align: left; padding-bottom: 20px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); margin-bottom: 20px; }
+  .user-avatar { margin: 0; width: 60px; height: 60px; font-size: 24px; flex-shrink: 0; }
+  .user-text { overflow: hidden; }
+  .user-text h3 { font-size: 1.2rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .user-text p { font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .account-nav { flex-direction: row; flex-wrap: wrap; gap: 8px; }
+  .account-nav button { white-space: nowrap; padding: 10px 15px; flex: 1 1 auto; justify-content: center; }
+}
+
+@media (max-width: 768px) {
+  .account-content { padding: 20px 15px; }
+  .booking-item { flex-direction: column; align-items: flex-start; gap: 15px; }
+  .booking-item .btn-secondary { width: 100%; justify-content: center; }
+  .b-status-tag { align-self: flex-start; }
+  .setting-item { flex-direction: column; align-items: flex-start; gap: 15px; }
+  .setting-item .switch { align-self: flex-start; }
+  .setting-item button { width: 100%; }
+  .profile-form { grid-template-columns: 1fr; gap: 15px; }
+}
+
+@media (max-width: 480px) {
+  .account-content h2 { font-size: 1.4rem; margin-bottom: 20px; }
+  .account-nav button { font-size: 0.85rem; padding: 8px 10px; }
+  .twofa-row { flex-direction: column; align-items: stretch; }
+  .twofa-input { letter-spacing: 4px; }
+  .acc-modal-header { padding: 15px 20px; }
+  .acc-receipt-body { padding: 15px 20px; }
+}

@@ -1,0 +1,226 @@
+.navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 1000;
+  padding: 20px 0;
+  transition: var(--transition);
+  background: transparent;
+}
+
+.navbar.scrolled {
+  padding: 10px 0;
+  background: var(--glass);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-gold);
+}
+
+.nav-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: nowrap;
+}
+
+.nav-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+.logo-icon {
+  font-size: 2rem;
+  filter: drop-shadow(0 0 5px var(--primary));
+}
+
+.logo-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.temple-name {
+  font-family: 'Cinzel', serif;
+  font-weight: 700;
+  font-size: 1.2rem;
+  letter-spacing: 2px;
+  color: var(--text-gold);
+  white-space: nowrap;
+}
+
+.temple-tag {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  color: var(--primary);
+}
+
+.nav-links {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.nav-links a,
+.drop-label {
+  font-weight: 500;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  transition: var(--transition);
+  cursor: pointer;
+  color: var(--text-ivory);
+  white-space: nowrap;
+}
+
+.nav-links a:hover,
+.drop-label:hover {
+  color: var(--primary);
+}
+
+/* Dropdown */
+.dropdown {
+  position: relative;
+}
+
+.dropdown-content {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  background: #0b1121;
+  min-width: 180px;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 0;
+  border: 1px solid var(--glass-border);
+  border-radius: 8px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(10px);
+  transition: var(--transition);
+  z-index: 1001;
+  box-shadow: var(--shadow-gold);
+}
+
+.dropdown:hover .dropdown-content {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.dropdown-content a {
+  padding: 10px 20px;
+  font-size: 0.8rem;
+}
+
+.dropdown-content a:hover {
+  background: var(--glass);
+}
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.nav-icon-btn {
+  color: var(--text-ivory);
+  background-color: transparent;
+  transition: var(--transition);
+}
+
+.nav-icon-btn:hover {
+  color: var(--primary);
+}
+
+.cart-nav-btn {
+  position: relative;
+}
+
+.nav-cart-badge {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  background: var(--primary);
+  color: white;
+  font-size: 0.7rem;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  border: 2px solid var(--bg-deep);
+}
+
+.donate-btn {
+  padding: 8px 20px;
+  font-size: 0.8rem;
+}
+
+.menu-toggle {
+  display: none;
+  color: var(--text-ivory);
+  background: transparent;
+}
+
+.donate-btn-mobile {
+  display: none;
+}
+
+/* Mobile Overrides */
+@media (max-width: 1024px) {
+  .nav-links { gap: 15px; }
+  .temple-name { font-size: 1rem; }
+}
+
+@media (max-width: 992px) {
+  .navbar { padding: 15px 0; }
+  .nav-links {
+    position: fixed;
+    top: 0;
+    right: -100%;
+    width: 280px;
+    height: 100vh;
+    background: rgba(11, 17, 33, 0.95);
+    backdrop-filter: blur(20px);
+    flex-direction: column;
+    padding: 100px 30px;
+    transition: var(--transition);
+    z-index: 999;
+    align-items: flex-start;
+    border-left: 1px solid var(--glass-border);
+  }
+
+  .nav-links.active {
+    right: 0;
+    box-shadow: -10px 0 30px rgba(0, 0, 0, 0.5);
+  }
+
+  .menu-toggle {
+    display: block;
+    z-index: 1000;
+  }
+
+  .nav-actions .donate-btn {
+    display: none;
+  }
+
+  .donate-btn-mobile {
+    display: block;
+    margin-top: 20px;
+    width: 100%;
+    color: var(--primary) !important;
+    font-weight: 700 !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .logo-text { display: none; }
+  .logo-icon { font-size: 2.5rem; }
+  .nav-links { width: 100%; }
+}

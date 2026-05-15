@@ -1,0 +1,127 @@
+.virtual-tour-page {
+  background: var(--bg-dark);
+}
+
+/* Remove default section-padding top/bottom — let the video fill naturally */
+.virtual-tour-page.section-padding {
+  padding: 40px 0 40px;
+}
+
+.tour-header {
+  text-align: center;
+  padding: 0 20px 30px;
+}
+
+.tour-header p {
+  color: var(--text-dim);
+  font-size: 1rem;
+  margin-top: 10px;
+}
+
+/* The iframe wrapper — full viewport height minus navbar */
+.tour-container {
+  width: 90%;
+  max-width: 1100px;
+  margin: 0 auto;
+  border-radius: 16px;
+  border: 1px solid var(--glass-border);
+  position: relative;
+  aspect-ratio: 16 / 9;
+  max-height: 70vh;
+  overflow: hidden;
+  background: #000;
+}
+
+/* The iframe fills the entire container */
+.tour-frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border: none;
+  display: block;
+}
+
+/* Placeholder shown when no URL is set */
+.tour-placeholder {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('../assets/hero_bg_cosmic.png');
+  background-size: cover;
+  background-position: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tour-overlay {
+  text-align: center;
+  padding: 40px;
+  background: rgba(11, 17, 33, 0.85);
+  backdrop-filter: blur(15px);
+  border-radius: 20px;
+  border: 1px solid var(--glass-border);
+  max-width: 500px;
+  width: 90%;
+}
+
+.tour-icon {
+  color: var(--secondary);
+  margin-bottom: 20px;
+  animation: rotate 10s linear infinite;
+}
+
+@keyframes rotate {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* Open in YouTube button strip below the player */
+.tour-actions {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  padding: 18px 20px;
+  width: 90%;
+  max-width: 1100px;
+  margin: 0 auto;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 1024px) {
+  .virtual-tour-page.section-padding { padding: 30px 0 30px; }
+  .tour-container { max-height: 60vh; }
+  .tour-actions { width: 90%; }
+}
+
+/* ── Mobile ────────────────────────────── */
+@media (max-width: 768px) {
+  .virtual-tour-page.section-padding { padding: 20px 0 25px; }
+  .tour-header { padding: 0 15px 15px; }
+  .tour-container {
+    width: 95%;
+    aspect-ratio: 16 / 9;
+    max-height: 50vh;
+  }
+  .tour-actions { width: 95%; padding: 14px 15px; }
+  .tour-overlay { padding: 25px; }
+  .tour-overlay h3 { font-size: 1.3rem; }
+}
+
+/* ── Small Mobile ──────────────────────── */
+@media (max-width: 480px) {
+  .tour-container {
+    width: 100%;
+    border-radius: 0;
+    aspect-ratio: 16 / 9;
+    max-height: 38vh;
+  }
+  .tour-actions {
+    width: 100%;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 15px;
+  }
+}

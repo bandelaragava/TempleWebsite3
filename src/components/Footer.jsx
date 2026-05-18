@@ -1,11 +1,18 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
-import { Mail, Phone, MapPin, Share2, Send, Camera, Video } from 'lucide-react';
+import { Link, useLocation } from 'react-router-dom';
+import { Mail, Phone, MapPin } from 'lucide-react';
+import { FaTwitter, FaFacebook, FaInstagram, FaYoutube } from 'react-icons/fa';
 import { useSite } from '../context/SiteContext';
 import './Footer.css';
 
 const Footer = () => {
   const { siteContent } = useSite();
+  const location = useLocation();
+
+  if (location.pathname === '/admin' || location.pathname === '/account') {
+    return null;
+  }
+
   return (
     <footer className="footer">
       <div className="container footer-grid">
@@ -13,10 +20,10 @@ const Footer = () => {
           <div className="footer-logo">🔱 SHIVA SHAKTI</div>
           <p>The cosmic dance of creation and destruction begins with Mahadev. Join our spiritual community to experience the divine.</p>
           <div className="social-links">
-            <a href="https://twitter.com" target="_blank" rel="noopener noreferrer"><Share2 size={18} /></a>
-            <a href="https://facebook.com" target="_blank" rel="noopener noreferrer"><Send size={18} /></a>
-            <a href="https://instagram.com" target="_blank" rel="noopener noreferrer"><Camera size={18} /></a>
-            <a href="https://youtube.com" target="_blank" rel="noopener noreferrer"><Video size={18} /></a>
+            <a href="https://twitter.com" target="_blank" rel="noopener noreferrer"><FaTwitter size={18} /></a>
+            <a href="https://facebook.com" target="_blank" rel="noopener noreferrer"><FaFacebook size={18} /></a>
+            <a href="https://instagram.com" target="_blank" rel="noopener noreferrer"><FaInstagram size={18} /></a>
+            <a href="https://youtube.com" target="_blank" rel="noopener noreferrer"><FaYoutube size={18} /></a>
           </div>
         </div>
 
@@ -38,7 +45,6 @@ const Footer = () => {
             <li><Link to="/store">Spiritual Store</Link></li>
             <li><Link to="/virtual-tour">360° Tour</Link></li>
             <li><Link to="/account">My Bookings</Link></li>
-            <li><Link to="/community">Community</Link></li>
           </ul>
         </div>
 

@@ -5,7 +5,7 @@ import { useSite } from '../context/SiteContext';
 import { 
   LayoutDashboard, Users, Heart, ShoppingBag, Calendar, Settings, 
   Bell, LogOut, Search, MoreVertical, Plus, Filter, Download, 
-  X, CheckCircle, FileText, Music, Eye, MessageSquare, Phone 
+  X, CheckCircle, FileText, Music, Eye, MessageSquare, Phone, Camera
 } from 'lucide-react';
 import './AdminDashboard.css';
 
@@ -17,8 +17,63 @@ const AdminDashboard = () => {
   const [showNotifs, setShowNotifs]     = useState(false);
   const [toast, setToast]               = useState(null);
   const notifRef                        = useRef(null);
-  const { siteContent, updateSection, addItem, removeItem, updateItem }  = useSite();
+  const { siteContent, applySection }  = useSite();
+  const [localContent, setLocalContent] = useState(siteContent);
 
+  const updateSection = (sectionKey, updatedValues) => {
+    setLocalContent(prev => {
+      const isArray = Array.isArray(prev[sectionKey]);
+      return {
+        ...prev,
+        [sectionKey]: isArray ? updatedValues : { ...prev[sectionKey], ...updatedValues }
+      };
+    });
+  };
+
+  const addItem = (sectionKey, listKey, item) => {
+    setLocalContent(prev => ({
+      ...prev,
+      [sectionKey]: {
+        ...prev[sectionKey],
+        [listKey]: [...(prev[sectionKey][listKey] || []), { ...item, id: Date.now() }]
+      }
+    }));
+  };
+
+  const removeItem = (sectionKey, listKey, id) => {
+    setLocalContent(prev => ({
+      ...prev,
+      [sectionKey]: {
+        ...prev[sectionKey],
+        [listKey]: prev[sectionKey][listKey].filter(item => item.id !== id)
+      }
+    }));
+  };
+
+  const updateItem = (sectionKey, listKey, id, updatedItem) => {
+    setLocalContent(prev => ({
+      ...prev,
+      [sectionKey]: {
+        ...prev[sectionKey],
+        [listKey]: prev[sectionKey][listKey].map(item => item.id === id ? { ...item, ...updatedItem } : item)
+      }
+    }));
+  };
+
+  const handleApplyChanges = (sectionKey) => {
+    applySection(sectionKey, localContent[sectionKey]);
+    notify(`Changes applied for ${sectionKey}!`);
+  };
+
+  const renderApplyButton = (sectionKey) => {
+    const hasChanges = JSON.stringify(localContent[sectionKey]) !== JSON.stringify(siteContent[sectionKey]);
+    if (!hasChanges) return null;
+    return (
+      <button className="btn-primary sm" style={{ marginLeft: '15px' }} onClick={() => handleApplyChanges(sectionKey)}>
+        <CheckCircle size={16} /> Apply Changes
+      </button>
+    );
+  };
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (notifRef.current && !notifRef.current.contains(event.target)) {
@@ -59,8 +114,8 @@ const AdminDashboard = () => {
 
   const stats = [
     { label: 'Total Bookings', value: bookingsData.length + 1241, icon: <Calendar size={20} />, color: '#FF9933' },
-    { label: 'Donations (Month)', value: siteContent.donations.totalReceived, icon: <Heart size={20} />, color: '#FF4500' },
-    { label: 'Store Products', value: siteContent.store.products.length, icon: <ShoppingBag size={20} />, color: '#D4AF37' },
+    { label: 'Donations (Month)', value: localContent.donations.totalReceived, icon: <Heart size={20} />, color: '#FF4500' },
+    { label: 'Store Products', value: localContent.store.products.length, icon: <ShoppingBag size={20} />, color: '#D4AF37' },
     { label: 'Active Devotees', value: usersData.length + 12497, icon: <Users size={20} />, color: '#4CAF50' }
   ];
 
@@ -83,12 +138,13 @@ const AdminDashboard = () => {
     else if (modalType === 'track') { sectionKey = 'playlist'; listKey = null; }
     else if (modalType === 'festival') { sectionKey = 'festivals'; listKey = null; }
     else if (modalType === 'seva') { sectionKey = 'sevas'; listKey = null; }
+    else if (modalType === 'camera') { sectionKey = 'darshan'; listKey = 'cameras'; }
 
     if (editingItem) {
       if (listKey) {
         updateItem(sectionKey, listKey, editingItem.id, formData);
       } else {
-        const newList = siteContent[sectionKey].map(item => item.id === editingItem.id ? { ...item, ...formData } : item);
+        const newList = localContent[sectionKey].map(item => item.id === editingItem.id ? { ...item, ...formData } : item);
         updateSection(sectionKey, newList);
       }
       notify(`${modalType} updated!`);
@@ -96,7 +152,7 @@ const AdminDashboard = () => {
       if (listKey) {
         addItem(sectionKey, listKey, formData);
       } else {
-        const newList = [...(siteContent[sectionKey] || []), { ...formData, id: Date.now() }];
+        const newList = [...(localContent[sectionKey] || []), { ...formData, id: Date.now() }];
         updateSection(sectionKey, newList);
       }
       notify(`New ${modalType} added!`);
@@ -113,9 +169,10 @@ const AdminDashboard = () => {
     if (type === 'product') removeItem('store', 'products', id);
     else if (type === 'donation') removeItem('donations', 'options', id);
     else if (type === 'problem') removeItem('aiGuide', 'problems', id);
+    else if (type === 'camera') removeItem('darshan', 'cameras', id);
     else {
       const section = type === 'track' ? 'playlist' : type === 'festival' ? 'festivals' : 'sevas';
-      const newList = (siteContent[section] || []).filter(i => i.id !== id);
+      const newList = (localContent[section] || []).filter(i => i.id !== id);
       updateSection(section, newList);
     }
     notify('Item deleted successfully.');
@@ -186,11 +243,14 @@ const AdminDashboard = () => {
         return (
           <div className="tab-content fade-in">
             <div className="content-header">
-              <h2>Spiritual Store Management</h2>
+              <div style={{display:'flex', alignItems:'center'}}>
+                <h2>Spiritual Store Management</h2>
+                {renderApplyButton('store')}
+              </div>
               <button className="btn-primary sm" onClick={() => handleOpenModal('product')}><Plus size={16} /> Add Product</button>
             </div>
             <div className="product-admin-grid mt-20">
-              {siteContent.store.products.map(p => (
+              {localContent.store.products.map(p => (
                 <div key={p.id} className="admin-item-card glass-morphism">
                   <div className="item-info">
                     <h4>{p.name}</h4>
@@ -211,17 +271,20 @@ const AdminDashboard = () => {
         return (
           <div className="tab-content fade-in">
             <div className="content-header">
-              <h2>Donation Options</h2>
+              <div style={{display:'flex', alignItems:'center'}}>
+                <h2>Donation Options</h2>
+                {renderApplyButton('donations')}
+              </div>
               <button className="btn-primary sm" onClick={() => handleOpenModal('donation')}><Plus size={16} /> Add Option</button>
             </div>
             <div className="settings-options mt-20">
               <div className="table-card glass-morphism" style={{padding: '20px', marginBottom: '20px'}}>
                 <h3>Financial Summary</h3>
-                <p>Total Received: <strong>{siteContent.donations.totalReceived}</strong></p>
+                <p>Total Received: <strong>{localContent.donations.totalReceived}</strong></p>
                 <div style={{display:'flex', gap:'10px', marginTop:'10px'}}>
                   <input 
                     type="text" 
-                    value={siteContent.donations.totalReceived} 
+                    value={localContent.donations.totalReceived} 
                     onChange={(e) => updateSection('donations', { totalReceived: e.target.value })}
                     className="admin-input"
                   />
@@ -229,7 +292,7 @@ const AdminDashboard = () => {
                 </div>
               </div>
               <div className="grid">
-                {siteContent.donations.options.map(opt => (
+                {localContent.donations.options.map(opt => (
                   <div key={opt.id} className="admin-item-card glass-morphism">
                     <h4>{opt.label}</h4>
                     <p>{opt.description}</p>
@@ -248,7 +311,10 @@ const AdminDashboard = () => {
         return (
           <div className="tab-content fade-in">
             <div className="content-header">
-              <h2>Spiritual Playlist</h2>
+              <div style={{display:'flex', alignItems:'center'}}>
+                <h2>Spiritual Playlist</h2>
+                {renderApplyButton('playlist')}
+              </div>
               <button className="btn-primary sm" onClick={() => handleOpenModal('track')}><Plus size={16} /> Add Track</button>
             </div>
             <div className="table-card glass-morphism mt-20">
@@ -257,7 +323,7 @@ const AdminDashboard = () => {
                   <tr><th>Title</th><th>Artist</th><th>Duration</th><th>Actions</th></tr>
                 </thead>
                 <tbody>
-                  {siteContent.playlist.map(track => (
+                  {localContent.playlist.map(track => (
                     <tr key={track.id}>
                       <td>{track.title}</td>
                       <td>{track.artist}</td>
@@ -278,11 +344,14 @@ const AdminDashboard = () => {
         return (
           <div className="tab-content fade-in">
             <div className="content-header">
-              <h2>Festival Calendar</h2>
+              <div style={{display:'flex', alignItems:'center'}}>
+                <h2>Festival Calendar</h2>
+                {renderApplyButton('festivals')}
+              </div>
               <button className="btn-primary sm" onClick={() => handleOpenModal('festival')}><Plus size={16} /> Add Festival</button>
             </div>
             <div className="grid mt-20">
-              {siteContent.festivals.map(fest => (
+              {localContent.festivals.map(fest => (
                 <div key={fest.id} className="admin-item-card glass-morphism">
                   <h4>{fest.name}</h4>
                   <p className="gold-text">{fest.date}</p>
@@ -300,27 +369,52 @@ const AdminDashboard = () => {
       case 'darshan':
         return (
           <div className="tab-content fade-in">
-            <div className="content-header"><h2>Darshan & Timings</h2></div>
+            <div className="content-header">
+              <div style={{display:'flex', alignItems:'center'}}>
+                <h2>Darshan & Timings</h2>
+                {renderApplyButton('darshan')}
+              </div>
+            </div>
             <div className="settings-options mt-20">
               <div className="table-card glass-morphism" style={{padding: '20px'}}>
                 <h3>Darshan Timings</h3>
                 <div className="admin-form-group">
                   <label>Morning Darshan</label>
-                  <input type="text" value={siteContent.darshan.morningDarshan} onChange={e => updateSection('darshan', { morningDarshan: e.target.value })} className="admin-input" />
+                  <input type="text" value={localContent.darshan.morningDarshan} onChange={e => updateSection('darshan', { morningDarshan: e.target.value })} className="admin-input" />
                 </div>
                 <div className="admin-form-group">
                   <label>Evening Darshan</label>
-                  <input type="text" value={siteContent.darshan.eveningDarshan} onChange={e => updateSection('darshan', { eveningDarshan: e.target.value })} className="admin-input" />
+                  <input type="text" value={localContent.darshan.eveningDarshan} onChange={e => updateSection('darshan', { eveningDarshan: e.target.value })} className="admin-input" />
                 </div>
                 <div className="admin-form-group">
                   <label>Live Stream URL</label>
-                  <input type="text" value={siteContent.darshan.liveStreamUrl} onChange={e => updateSection('darshan', { liveStreamUrl: e.target.value })} className="admin-input" />
+                  <input type="text" value={localContent.darshan.liveStreamUrl} onChange={e => updateSection('darshan', { liveStreamUrl: e.target.value })} className="admin-input" />
                 </div>
                 <div className="admin-form-group">
                   <label>360° Tour URL</label>
-                  <input type="text" value={siteContent.darshan.tour360Url} onChange={e => updateSection('darshan', { tour360Url: e.target.value })} className="admin-input" />
+                  <input type="text" value={localContent.darshan.tour360Url} onChange={e => updateSection('darshan', { tour360Url: e.target.value })} className="admin-input" />
                 </div>
               </div>
+            </div>
+
+            <div className="content-header mt-30">
+              <h3>Multi-Camera Angles</h3>
+              <button className="btn-primary sm" onClick={() => handleOpenModal('camera')}><Plus size={16} /> Add Camera</button>
+            </div>
+            <div className="grid mt-10">
+              {(localContent.darshan.cameras || []).map(cam => (
+                <div key={cam.id} className="admin-item-card glass-morphism">
+                  <div style={{display:'flex', gap:'10px', alignItems:'center'}}>
+                    <Camera size={20} />
+                    <h4>{cam.name}</h4>
+                  </div>
+                  <p style={{fontSize:'0.85rem', color:'var(--text-dim)'}}>{cam.location}</p>
+                  <div className="item-actions mt-10">
+                    <button className="btn-secondary sm" onClick={() => handleOpenModal('camera', cam)}>Edit</button>
+                    <button className="btn-danger sm" onClick={() => handleDeleteItem('camera', cam.id)}><X size={14} /></button>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         );
@@ -329,11 +423,14 @@ const AdminDashboard = () => {
         return (
           <div className="tab-content fade-in">
             <div className="content-header">
-              <h2>Seva List Management</h2>
+              <div style={{display:'flex', alignItems:'center'}}>
+                <h2>Seva List Management</h2>
+                {renderApplyButton('sevas')}
+              </div>
               <button className="btn-primary sm" onClick={() => handleOpenModal('seva')}><Plus size={16} /> Add Seva</button>
             </div>
             <div className="grid mt-20">
-              {siteContent.sevas.map(s => (
+              {localContent.sevas.map(s => (
                 <div key={s.id} className="admin-item-card glass-morphism">
                   <h4>{s.name}</h4>
                   <p className="price">{s.price}</p>
@@ -351,12 +448,17 @@ const AdminDashboard = () => {
       case 'ai-guide':
         return (
           <div className="tab-content fade-in">
-            <div className="content-header"><h2>AI Shiva Guide Settings</h2></div>
+            <div className="content-header">
+              <div style={{display:'flex', alignItems:'center'}}>
+                <h2>AI Shiva Guide Settings</h2>
+                {renderApplyButton('aiGuide')}
+              </div>
+            </div>
             <div className="table-card glass-morphism mt-20" style={{padding:'20px'}}>
               <div className="admin-form-group">
                 <label>System Prompt (Personality)</label>
                 <textarea 
-                  value={siteContent.aiGuide.systemPrompt} 
+                  value={localContent.aiGuide.systemPrompt} 
                   onChange={e => updateSection('aiGuide', { systemPrompt: e.target.value })}
                   className="admin-input"
                   style={{minHeight: '120px'}}
@@ -366,12 +468,11 @@ const AdminDashboard = () => {
                 <label>Welcome Message</label>
                 <input 
                   type="text" 
-                  value={siteContent.aiGuide.welcomeMessage} 
+                  value={localContent.aiGuide.welcomeMessage} 
                   onChange={e => updateSection('aiGuide', { welcomeMessage: e.target.value })}
                   className="admin-input"
                 />
               </div>
-              <button className="btn-primary mt-10" onClick={() => notify('AI Settings Saved!')}>Apply Changes</button>
             </div>
 
             <div className="content-header mt-30">
@@ -379,7 +480,7 @@ const AdminDashboard = () => {
               <button className="btn-primary sm" onClick={() => handleOpenModal('problem')}><Plus size={16} /> Add Problem</button>
             </div>
             <div className="grid mt-10">
-              {(siteContent.aiGuide.problems || []).map(p => (
+              {(localContent.aiGuide.problems || []).map(p => (
                 <div key={p.id} className="admin-item-card glass-morphism">
                   <div style={{display:'flex', gap:'10px', alignItems:'center'}}>
                     <span style={{fontSize:'1.5rem'}}>{p.icon || '🕉️'}</span>
@@ -399,21 +500,25 @@ const AdminDashboard = () => {
       case 'contact':
         return (
           <div className="tab-content fade-in">
-            <div className="content-header"><h2>Contact Information</h2></div>
+            <div className="content-header">
+              <div style={{display:'flex', alignItems:'center'}}>
+                <h2>Contact Information</h2>
+                {renderApplyButton('contact')}
+              </div>
+            </div>
             <div className="table-card glass-morphism mt-20" style={{padding:'20px'}}>
               <div className="admin-form-group">
                 <label>Temple Email</label>
-                <input type="email" value={siteContent.contact.email} onChange={e => updateSection('contact', { email: e.target.value })} className="admin-input" />
+                <input type="email" value={localContent.contact.email} onChange={e => updateSection('contact', { email: e.target.value })} className="admin-input" />
               </div>
               <div className="admin-form-group">
                 <label>Phone Number</label>
-                <input type="text" value={siteContent.contact.phone} onChange={e => updateSection('contact', { phone: e.target.value })} className="admin-input" />
+                <input type="text" value={localContent.contact.phone} onChange={e => updateSection('contact', { phone: e.target.value })} className="admin-input" />
               </div>
               <div className="admin-form-group">
                 <label>Physical Address</label>
-                <textarea value={siteContent.contact.address} onChange={e => updateSection('contact', { address: e.target.value })} className="admin-input" />
+                <textarea value={localContent.contact.address} onChange={e => updateSection('contact', { address: e.target.value })} className="admin-input" />
               </div>
-              <button className="btn-primary mt-10" onClick={() => notify('Contact info updated!')}>Save Contact Details</button>
             </div>
           </div>
         );
@@ -480,6 +585,13 @@ const AdminDashboard = () => {
                   <input type="text" placeholder="Category" value={formData.category || ''} onChange={e => setFormData({...formData, category: e.target.value})} className="admin-input mb-10" />
                 </>
               )}
+              {modalType === 'camera' && (
+                <>
+                  <input type="text" placeholder="Camera Name (e.g. Main Sanctum)" required value={formData.name || ''} onChange={e => setFormData({...formData, name: e.target.value})} className="admin-input mb-10" />
+                  <input type="text" placeholder="Location (e.g. Front View)" required value={formData.location || ''} onChange={e => setFormData({...formData, location: e.target.value})} className="admin-input mb-10" />
+                  <input type="text" placeholder="Stream URL (e.g. YouTube Embed)" required value={formData.url || ''} onChange={e => setFormData({...formData, url: e.target.value})} className="admin-input mb-10" />
+                </>
+              )}
               {modalType === 'seva' && (
                 <>
                   <input type="text" placeholder="Seva Name" required value={formData.name || ''} onChange={e => setFormData({...formData, name: e.target.value})} className="admin-input mb-10" />
@@ -499,6 +611,7 @@ const AdminDashboard = () => {
                   <input type="text" placeholder="Track Title" required value={formData.title || ''} onChange={e => setFormData({...formData, title: e.target.value})} className="admin-input mb-10" />
                   <input type="text" placeholder="Artist" value={formData.artist || ''} onChange={e => setFormData({...formData, artist: e.target.value})} className="admin-input mb-10" />
                   <input type="text" placeholder="Duration (e.g. 5:30)" value={formData.duration || ''} onChange={e => setFormData({...formData, duration: e.target.value})} className="admin-input mb-10" />
+                  <input type="text" placeholder="Audio URL (e.g. MP3/WAV link)" value={formData.audioUrl || ''} onChange={e => setFormData({...formData, audioUrl: e.target.value})} className="admin-input mb-10" />
                 </>
               )}
               {modalType === 'donation' && (

@@ -2,6 +2,7 @@ import React from 'react';
 import { Compass, Play, ExternalLink, Maximize } from 'lucide-react';
 import { useSite } from '../context/SiteContext';
 import './VirtualTour.css';
+import { getEmbedUrl } from '../utils/urlUtils';
 
 // A well-known public 360° temple tour video that is embeddable
 const FALLBACK_360_URL = 'https://www.youtube.com/embed/videoseries?list=PLbpi6ZahtOH6Ar_3GPy3workFnL23O_i7&autoplay=0';
@@ -10,7 +11,8 @@ const YOUTUBE_OPEN_URL = 'https://www.youtube.com/results?search_query=360+virtu
 const VirtualTour = () => {
   const { siteContent } = useSite();
   // Use the configured URL from admin, or fall back to a working one
-  const tourUrl = siteContent.darshan.tour360Url || FALLBACK_360_URL;
+  const rawTourUrl = siteContent.darshan.tour360Url || FALLBACK_360_URL;
+  const tourUrl = getEmbedUrl(rawTourUrl);
 
   return (
     <div className="virtual-tour-page section-padding">

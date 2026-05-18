@@ -19,7 +19,6 @@ import AdminDashboard from './pages/AdminDashboard';
 import Cart from './pages/Cart';
 import Account from './pages/Account';
 import VirtualTour from './pages/VirtualTour';
-import Community from './pages/Community';
 import InfoPage from './pages/InfoPage';
 import Login from './pages/Login';
 import './App.css';
@@ -46,7 +45,6 @@ function App() {
               <Route path="/meditation"   element={<Meditation />} />
               <Route path="/cart"         element={<Cart />} />
               <Route path="/virtual-tour" element={<VirtualTour />} />
-              <Route path="/community"    element={<Community />} />
               <Route path="/privacy"      element={<InfoPage title="Privacy Policy" />} />
               <Route path="/terms"        element={<InfoPage title="Terms of Service" />} />
               <Route path="/80g"          element={<InfoPage title="80G Certification" />} />

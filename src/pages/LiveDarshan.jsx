@@ -4,13 +4,8 @@ import { Play, Pause, Maximize, Minimize, Settings, Volume2, Camera, Info, Users
 import { useSite } from '../context/SiteContext';
 import './LiveDarshan.css';
 import heroBg from '../assets/hero_bg.png';
+import { getEmbedUrl } from '../utils/urlUtils';
 
-const cameras = [
-  { id: 1, name: 'Main Sanctum (Garbhagriha)', location: 'Front View' },
-  { id: 2, name: 'Nandi Pavilion',              location: 'Side View' },
-  { id: 3, name: 'Temple Outer View',           location: 'Gopuram View' },
-  { id: 4, name: 'Dhwajasthambam',              location: 'Entrance' }
-];
 
 /* tiny inline toast */
 const Toast = ({ msg, onClose }) => (
@@ -23,6 +18,7 @@ const Toast = ({ msg, onClose }) => (
 
 const LiveDarshan = () => {
   const { siteContent } = useSite();
+  const cameras = siteContent?.darshan?.cameras || [];
   const [activeCam, setActiveCam]   = useState(1);
   const [isPlaying, setIsPlaying]   = useState(true);
   const [volume, setVolume]         = useState(70);
@@ -35,7 +31,9 @@ const LiveDarshan = () => {
     setTimeout(() => setToast(null), 3000);
   };
 
-  const streamUrl = siteContent.darshan.liveStreamUrl;
+  const activeCameraObj = cameras.find(c => c.id === activeCam) || cameras[0];
+  const rawUrl = activeCameraObj?.url || siteContent.darshan.liveStreamUrl;
+  const streamUrl = getEmbedUrl(rawUrl);
   const isEmbed = streamUrl?.includes('embed') || streamUrl?.includes('youtube.com');
 
   return (
@@ -54,13 +52,13 @@ const LiveDarshan = () => {
               <div className="live-tag"><span className="dot"></span> {isPlaying ? 'LIVE' : 'PAUSED'}</div>
               <div className="viewer-count"><Users size={16} /> 12,450 Devotees</div>
               <div className="camera-label">
-                <Camera size={16} /> {cameras.find(c => c.id === activeCam).name}
+                <Camera size={16} /> {cameras.find(c => c.id === activeCam)?.name || cameras[0]?.name || 'Loading...'}
               </div>
             </div>
 
             {isEmbed ? (
               <iframe 
-                src={`${streamUrl}?autoplay=1&mute=0`}
+                src={`${streamUrl}${streamUrl.includes('?') ? '&' : '?'}autoplay=1&mute=0`}
                 className="live-feed"
                 title="Temple Live Stream"
                 frameBorder="0"
@@ -128,7 +126,17 @@ const LiveDarshan = () => {
                   className={`cam-btn ${activeCam === cam.id ? 'active' : ''}`}
                   onClick={() => setActiveCam(cam.id)}
                 >
-                  <div className="cam-preview"><span className="cam-id">CAM 0{cam.id}</span></div>
+                  <div className="cam-preview" style={{position: 'relative', overflow: 'hidden', backgroundColor: '#000'}}>
+                    {getEmbedUrl(cam.url || siteContent.darshan.liveStreamUrl) && (
+                      <iframe 
+                        src={`${getEmbedUrl(cam.url || siteContent.darshan.liveStreamUrl)}?autoplay=1&mute=1&controls=0&modestbranding=1`}
+                        style={{position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width: '150%', height: '150%', pointerEvents: 'none', border: 'none'}}
+                        title={`Camera ${cam.id}`}
+                      />
+                    )}
+                    <div style={{position: 'absolute', inset: 0, backgroundColor: 'rgba(0,0,0,0.2)', zIndex: 1}}></div>
+                    <span className="cam-id" style={{position: 'absolute', bottom: '6px', left: '8px', zIndex: 2}}>CAM 0{cam.id}</span>
+                  </div>
                   <div className="cam-info">
                     <span className="cam-name">{cam.name}</span>
                     <span className="cam-loc">{cam.location}</span>

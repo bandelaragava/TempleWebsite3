@@ -7,9 +7,9 @@ export const useSite = () => useContext(SiteContext);
 export const SiteProvider = ({ children }) => {
   const [siteContent, setSiteContent] = useState(() => {
     // Cleanup old versions to ensure removal
-    ['site_content_v5', 'site_content_v6', 'site_content_v7'].forEach(k => localStorage.removeItem(k));
-    
-    const saved = localStorage.getItem('site_content_v8'); // Bumped to v8 to fix CSP tour URL
+    ['site_content_v5', 'site_content_v6', 'site_content_v7', 'site_content_v8', 'site_content_v9', 'site_content_v10', 'site_content_v11', 'site_content_v12', 'site_content_v13', 'site_content_v14'].forEach(k => localStorage.removeItem(k));
+
+    const saved = localStorage.getItem('site_content_v15');
     return saved ? JSON.parse(saved) : {
       home: {
         heroTitle: 'Shiva Shakti Temple',
@@ -27,8 +27,14 @@ export const SiteProvider = ({ children }) => {
         eveningDarshan: '04:00 PM - 09:00 PM',
         morningAarti: '07:00 AM',
         eveningAarti: '07:00 PM',
-        liveStreamUrl: 'https://www.youtube.com/embed/dQw4w9WgXcQ', // Placeholder
-        tour360Url: 'https://www.youtube.com/embed/hN_q-_nGv6M', // Working 360 VR placeholder
+        liveStreamUrl: 'https://youtu.be/WOqCMnF4haw?si=UL-Y7NxoqFthzr3X', // Placeholder
+        tour360Url: 'https://youtu.be/8H2nVac2XIM?si=8YQMeXwOpPXuL1-i', // 360 VR Video
+        cameras: [
+          { id: 1, name: 'Main Sanctum (Garbhagriha)', location: 'Front View', url: 'https://youtu.be/WOqCMnF4haw?si=UL-Y7NxoqFthzr3X' },
+          { id: 2, name: 'Nandi Pavilion', location: 'Side View', url: 'https://youtu.be/WOqCMnF4haw?si=UL-Y7NxoqFthzr3X' },
+          { id: 3, name: 'Temple Outer View', location: 'Gopuram View', url: 'https://youtu.be/WOqCMnF4haw?si=UL-Y7NxoqFthzr3X' },
+          { id: 4, name: 'Dhwajasthambam', location: 'Entrance', url: 'https://youtu.be/WOqCMnF4haw?si=UL-Y7NxoqFthzr3X' }
+        ]
       },
       contact: {
         email: 'info@shivashaktimandir.org',
@@ -54,9 +60,9 @@ export const SiteProvider = ({ children }) => {
         ]
       },
       playlist: [
-        { id: 1, title: 'Om Namah Shivaya', artist: 'Divine Chants', duration: '10:05' },
-        { id: 2, title: 'Shiva Tandava Stotram', artist: 'Uma Mohan', duration: '08:45' },
-        { id: 3, title: 'Mahamrityunjaya Mantra', artist: 'Suresh Wadkar', duration: '15:20' }
+        { id: 1, title: 'Om Namah Shivaya', artist: 'Divine Chants', duration: '10:05', audioUrl: '' },
+        { id: 2, title: 'Shiva Tandava Stotram', artist: 'Uma Mohan', duration: '08:45', audioUrl: '' },
+        { id: 3, title: 'Mahamrityunjaya Mantra', artist: 'Suresh Wadkar', duration: '15:20', audioUrl: '' }
       ],
       festivals: [
         { id: 1, name: 'Maha Shivaratri', date: 'March 8, 2026', description: 'The Great Night of Shiva' },
@@ -84,7 +90,7 @@ export const SiteProvider = ({ children }) => {
   });
 
   useEffect(() => {
-    localStorage.setItem('site_content_v8', JSON.stringify(siteContent));
+    localStorage.setItem('site_content_v15', JSON.stringify(siteContent));
   }, [siteContent]);
 
   const updateSection = (sectionKey, updatedValues) => {
@@ -127,8 +133,15 @@ export const SiteProvider = ({ children }) => {
     }));
   };
 
+  const applySection = (sectionKey, data) => {
+    setSiteContent(prev => ({
+      ...prev,
+      [sectionKey]: data
+    }));
+  };
+
   return (
-    <SiteContext.Provider value={{ siteContent, updateSection, addItem, removeItem, updateItem }}>
+    <SiteContext.Provider value={{ siteContent, updateSection, addItem, removeItem, updateItem, applySection }}>
       {children}
     </SiteContext.Provider>
   );

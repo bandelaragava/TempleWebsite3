@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { SiteProvider } from './context/SiteContext';
 import { CartProvider } from './context/CartContext';
@@ -23,56 +23,65 @@ import InfoPage from './pages/InfoPage';
 import Login from './pages/Login';
 import './App.css';
 
+function AppContent() {
+  const location = useLocation();
+  const isDashboard = location.pathname === '/admin' || location.pathname === '/account';
+
+  return (
+    <div className={`app-container ${isDashboard ? 'no-navbar' : 'has-navbar'}`}>
+      {!isDashboard && <Navbar />}
+      <main>
+        <Routes>
+          {/* Public routes */}
+          <Route path="/"             element={<Home />} />
+          <Route path="/about"        element={<About />} />
+          <Route path="/seva"         element={<Seva />} />
+          <Route path="/donation"     element={<Donation />} />
+          <Route path="/timings"      element={<Timings />} />
+          <Route path="/live-darshan" element={<LiveDarshan />} />
+          <Route path="/store"        element={<Store />} />
+          <Route path="/festivals"    element={<Festivals />} />
+          <Route path="/meditation"   element={<Meditation />} />
+          <Route path="/cart"         element={<Cart />} />
+          <Route path="/virtual-tour" element={<VirtualTour />} />
+          <Route path="/privacy"      element={<InfoPage title="Privacy Policy" />} />
+          <Route path="/terms"        element={<InfoPage title="Terms of Service" />} />
+          <Route path="/80g"          element={<InfoPage title="80G Certification" />} />
+          <Route path="/login"        element={<Login />} />
+
+          {/* Protected: devotee dashboard */}
+          <Route
+            path="/account"
+            element={
+              <ProtectedRoute requiredRole="user">
+                <Account />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Protected: admin dashboard */}
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute requiredRole="admin">
+                <AdminDashboard />
+              </ProtectedRoute>
+            }
+          />
+        </Routes>
+      </main>
+      <Footer />
+    </div>
+  );
+}
+
 function App() {
   return (
     <AuthProvider>
       <SiteProvider>
         <CartProvider>
           <Router>
-        <div className="app-container">
-          <Navbar />
-          <main>
-            <Routes>
-              {/* Public routes */}
-              <Route path="/"             element={<Home />} />
-              <Route path="/about"        element={<About />} />
-              <Route path="/seva"         element={<Seva />} />
-              <Route path="/donation"     element={<Donation />} />
-              <Route path="/timings"      element={<Timings />} />
-              <Route path="/live-darshan" element={<LiveDarshan />} />
-              <Route path="/store"        element={<Store />} />
-              <Route path="/festivals"    element={<Festivals />} />
-              <Route path="/meditation"   element={<Meditation />} />
-              <Route path="/cart"         element={<Cart />} />
-              <Route path="/virtual-tour" element={<VirtualTour />} />
-              <Route path="/privacy"      element={<InfoPage title="Privacy Policy" />} />
-              <Route path="/terms"        element={<InfoPage title="Terms of Service" />} />
-              <Route path="/80g"          element={<InfoPage title="80G Certification" />} />
-              <Route path="/login"        element={<Login />} />
-
-              {/* Protected: devotee dashboard */}
-              <Route
-                path="/account"
-                element={
-                  <ProtectedRoute requiredRole="user">
-                    <Account />
-                  </ProtectedRoute>
-                }
-              />
-
-              {/* Protected: admin dashboard */}
-              <Route
-                path="/admin"
-                element={
-                  <ProtectedRoute requiredRole="admin">
-                    <AdminDashboard />
-                  </ProtectedRoute>
-                }
-              />
-            </Routes>
-          </main>
-          <Footer />
-        </div>
+            <AppContent />
           </Router>
         </CartProvider>
       </SiteProvider>

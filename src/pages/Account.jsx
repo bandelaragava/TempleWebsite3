@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import {
   User, Package, Heart, Settings, LogOut, Calendar, Clock,
-  CheckCircle, X, Shield, Bell, Eye, EyeOff, Download, FileText
+  CheckCircle, X, Shield, Bell, Eye, EyeOff, Download, FileText, ArrowLeft, Menu
 } from 'lucide-react';
 import './Account.css';
 
@@ -51,6 +51,12 @@ const Account = () => {
   const [toast, setToast] = useState(null);
   const [receiptBooking, setReceiptBooking] = useState(null);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+  const [isMobileOpen, setIsMobileOpen] = useState(false);
+
+  const handleTabClick = (tab) => {
+    setActiveTab(tab);
+    setIsMobileOpen(false);
+  };
 
   // Profile state defaults from auth
   const [profile, setProfile] = useState({ 
@@ -299,39 +305,64 @@ const Account = () => {
         </div>
       )}
 
-      <div className="container">
-        <div className="account-grid">
-          <aside className="account-sidebar glass-morphism">
-            <div className="user-info">
-              <div className="user-avatar">🔱</div>
-              <div className="user-text">
-                <h3>{auth?.name || 'Devotee'}</h3>
-                <p>{auth?.email || 'devotee@example.com'}</p>
+      {/* Devotee Dashboard Mobile Header */}
+      <div className="account-mobile-header glass-morphism">
+        <button className="menu-toggle-btn" onClick={() => setIsMobileOpen(true)}>
+          <Menu size={24} />
+        </button>
+        <span className="mobile-header-title">Devotee Portal</span>
+      </div>
+
+      {isMobileOpen && (
+        <div className="sidebar-backdrop" onClick={() => setIsMobileOpen(false)} />
+      )}
+
+      <div className="account-grid">
+        <aside className={`account-sidebar glass-morphism ${isMobileOpen ? 'mobile-open' : ''}`}>
+          <div className="sidebar-header">
+            <div className="dashboard-logo" style={{ marginBottom: '30px' }}>
+              <span className="logo-icon">🔱</span>
+              <div className="logo-text">
+                <span className="temple-name">SHIVA SHAKTI</span>
+                <span className="temple-tag">Devotee Portal</span>
               </div>
             </div>
-            <nav className="account-nav">
-              <button className={activeTab === 'profile'  ? 'active' : ''} onClick={() => setActiveTab('profile')}>
-                <User size={18} /> Profile
-              </button>
-              <button className={activeTab === 'bookings' ? 'active' : ''} onClick={() => setActiveTab('bookings')}>
-                <Package size={18} /> My Bookings
-              </button>
-              <button className={activeTab === 'wishlist' ? 'active' : ''} onClick={() => setActiveTab('wishlist')}>
-                <Heart size={18} /> Wishlist
-              </button>
-              <button className={activeTab === 'settings' ? 'active' : ''} onClick={() => setActiveTab('settings')}>
-                <Settings size={18} /> Settings
-              </button>
-              <button className="logout-btn" onClick={() => setShowLogoutConfirm(true)}>
-                <LogOut size={18} /> Logout
-              </button>
-            </nav>
-          </aside>
+            <button className="sidebar-close-btn" onClick={() => setIsMobileOpen(false)}>
+              <X size={24} />
+            </button>
+          </div>
+          <button className="dashboard-exit-btn" onClick={() => navigate('/')}>
+            <ArrowLeft size={16} /> Back to Main Site
+          </button>
+          <div className="user-info">
+            <div className="user-avatar">🔱</div>
+            <div className="user-text">
+              <h3>{auth?.name || 'Devotee'}</h3>
+              <p>{auth?.email || 'devotee@example.com'}</p>
+            </div>
+          </div>
+          <nav className="account-nav">
+            <button className={activeTab === 'profile'  ? 'active' : ''} onClick={() => handleTabClick('profile')}>
+              <User size={18} /> Profile
+            </button>
+            <button className={activeTab === 'bookings' ? 'active' : ''} onClick={() => handleTabClick('bookings')}>
+              <Package size={18} /> My Bookings
+            </button>
+            <button className={activeTab === 'wishlist' ? 'active' : ''} onClick={() => handleTabClick('wishlist')}>
+              <Heart size={18} /> Wishlist
+            </button>
+            <button className={activeTab === 'settings' ? 'active' : ''} onClick={() => handleTabClick('settings')}>
+              <Settings size={18} /> Settings
+            </button>
+            <button className="logout-btn" onClick={() => { setShowLogoutConfirm(true); setIsMobileOpen(false); }}>
+              <LogOut size={18} /> Logout
+            </button>
+          </nav>
+        </aside>
 
-          <main className="account-content glass-morphism">
-            {renderContent()}
-          </main>
-        </div>
+        <main className="account-content glass-morphism">
+          {renderContent()}
+        </main>
       </div>
     </div>
   );

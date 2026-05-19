@@ -5,7 +5,7 @@ import { useSite } from '../context/SiteContext';
 import { 
   LayoutDashboard, Users, Heart, ShoppingBag, Calendar, Settings, 
   Bell, LogOut, Search, MoreVertical, Plus, Filter, Download, 
-  X, CheckCircle, FileText, Music, Eye, MessageSquare, Phone, Camera
+  X, CheckCircle, FileText, Music, Eye, MessageSquare, Phone, Camera, ArrowLeft, Menu
 } from 'lucide-react';
 import './AdminDashboard.css';
 
@@ -19,6 +19,14 @@ const AdminDashboard = () => {
   const notifRef                        = useRef(null);
   const { siteContent, applySection }  = useSite();
   const [localContent, setLocalContent] = useState(siteContent);
+  const [isMobileOpen, setIsMobileOpen] = useState(false);
+  const [showProfileMenu, setShowProfileMenu] = useState(false);
+  const profileMenuRef = useRef(null);
+
+  const handleTabClick = (tab) => {
+    setActiveTab(tab);
+    setIsMobileOpen(false);
+  };
 
   const updateSection = (sectionKey, updatedValues) => {
     setLocalContent(prev => {
@@ -78,6 +86,9 @@ const AdminDashboard = () => {
     const handleClickOutside = (event) => {
       if (notifRef.current && !notifRef.current.contains(event.target)) {
         setShowNotifs(false);
+      }
+      if (profileMenuRef.current && !profileMenuRef.current.contains(event.target)) {
+        setShowProfileMenu(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -633,40 +644,58 @@ const AdminDashboard = () => {
         </div>
       )}
 
-      <aside className="admin-sidebar glass-morphism">
-        <div className="admin-logo">🔱 MAHANT PANEL</div>
+      {isMobileOpen && (
+        <div className="sidebar-backdrop" onClick={() => setIsMobileOpen(false)} />
+      )}
+
+      <aside className={`admin-sidebar glass-morphism ${isMobileOpen ? 'mobile-open' : ''}`}>
+        <div className="sidebar-header">
+          <div className="dashboard-logo">
+            <span className="logo-icon">🔱</span>
+            <div className="logo-text">
+              <span className="temple-name">SHIVA SHAKTI</span>
+              <span className="temple-tag">Mahant Panel</span>
+            </div>
+          </div>
+          <button className="sidebar-close-btn" onClick={() => setIsMobileOpen(false)}>
+            <X size={24} />
+          </button>
+        </div>
+        <button className="dashboard-exit-btn" onClick={() => navigate('/')}>
+          <ArrowLeft size={16} /> Back to Main Site
+        </button>
         <nav className="admin-nav">
-          <button className={`nav-item ${activeTab === 'overview' ? 'active' : ''}`} onClick={() => setActiveTab('overview')}>
+          <button className={`nav-item ${activeTab === 'overview' ? 'active' : ''}`} onClick={() => handleTabClick('overview')}>
             <LayoutDashboard size={18} /> Overview
           </button>
-          <button className={`nav-item ${activeTab === 'store' ? 'active' : ''}`} onClick={() => setActiveTab('store')}>
+          <button className={`nav-item ${activeTab === 'store' ? 'active' : ''}`} onClick={() => handleTabClick('store')}>
             <ShoppingBag size={18} /> Spiritual Store
           </button>
-          <button className={`nav-item ${activeTab === 'donations' ? 'active' : ''}`} onClick={() => setActiveTab('donations')}>
+          <button className={`nav-item ${activeTab === 'donations' ? 'active' : ''}`} onClick={() => handleTabClick('donations')}>
             <Heart size={18} /> E-Hundi
           </button>
-          <button className={`nav-item ${activeTab === 'playlist' ? 'active' : ''}`} onClick={() => setActiveTab('playlist')}>
+          <button className={`nav-item ${activeTab === 'playlist' ? 'active' : ''}`} onClick={() => handleTabClick('playlist')}>
             <Music size={18} /> Playlist
           </button>
-          <button className={`nav-item ${activeTab === 'festivals' ? 'active' : ''}`} onClick={() => setActiveTab('festivals')}>
+          <button className={`nav-item ${activeTab === 'festivals' ? 'active' : ''}`} onClick={() => handleTabClick('festivals')}>
             <Calendar size={18} /> Festivals
           </button>
-          <button className={`nav-item ${activeTab === 'darshan' ? 'active' : ''}`} onClick={() => setActiveTab('darshan')}>
+          <button className={`nav-item ${activeTab === 'darshan' ? 'active' : ''}`} onClick={() => handleTabClick('darshan')}>
             <Eye size={18} /> Darshan
           </button>
-          <button className={`nav-item ${activeTab === 'sevas' ? 'active' : ''}`} onClick={() => setActiveTab('sevas')}>
+          <button className={`nav-item ${activeTab === 'sevas' ? 'active' : ''}`} onClick={() => handleTabClick('sevas')}>
             <FileText size={18} /> Book Seva
           </button>
-          <button className={`nav-item ${activeTab === 'ai-guide' ? 'active' : ''}`} onClick={() => setActiveTab('ai-guide')}>
+          <button className={`nav-item ${activeTab === 'ai-guide' ? 'active' : ''}`} onClick={() => handleTabClick('ai-guide')}>
             <MessageSquare size={18} /> AI Shiva Guide
           </button>
-          <button className={`nav-item ${activeTab === 'contact' ? 'active' : ''}`} onClick={() => setActiveTab('contact')}>
+          <button className={`nav-item ${activeTab === 'contact' ? 'active' : ''}`} onClick={() => handleTabClick('contact')}>
             <Phone size={18} /> Contact
           </button>
-          <button className={`nav-item ${activeTab === 'users' ? 'active' : ''}`} onClick={() => setActiveTab('users')}>
+          <button className={`nav-item ${activeTab === 'users' ? 'active' : ''}`} onClick={() => handleTabClick('users')}>
             <Users size={18} /> Devotees
           </button>
-          <button className="nav-item logout mt-auto" onClick={() => setShowLogout(true)}>
+          <button className="nav-item logout mt-auto" onClick={() => { setShowLogout(true); setIsMobileOpen(false); }}>
             <LogOut size={18} /> Logout
           </button>
         </nav>
@@ -674,6 +703,9 @@ const AdminDashboard = () => {
 
       <main className="admin-main">
         <header className="admin-header glass-morphism">
+          <button className="menu-toggle-btn" onClick={() => setIsMobileOpen(true)}>
+            <Menu size={24} />
+          </button>
           <div className="search-bar">
             <Search size={18} />
             <input type="text" placeholder="Global search..." value={globalSearch} onChange={(e) => setGlobalSearch(e.target.value)} />
@@ -692,9 +724,30 @@ const AdminDashboard = () => {
                 </div>
               )}
             </div>
-            <div className="admin-profile">
-              <img src={`https://ui-avatars.com/api/?name=${encodeURIComponent(auth?.name || 'Admin')}&background=FF9933&color=fff`} alt="Profile" />
-              <span>{auth?.name || 'Mahant Ji'}</span>
+            <div className="admin-profile-wrap" ref={profileMenuRef}>
+              <button className="admin-profile-btn" onClick={() => setShowProfileMenu(v => !v)}>
+                <img src={`https://ui-avatars.com/api/?name=${encodeURIComponent(auth?.name || 'Admin')}&background=FF9933&color=fff`} alt="Profile" />
+                <span>{auth?.name || 'Mahant Ji'}</span>
+              </button>
+              {showProfileMenu && (
+                <div className="profile-dropdown glass-morphism">
+                  <div className="profile-dropdown-header">
+                    <h4>{auth?.name || 'Mahant Ji'}</h4>
+                    <p>System Administrator</p>
+                  </div>
+                  <div className="profile-dropdown-divider" />
+                  <button className="profile-dropdown-item" onClick={() => { setActiveTab('overview'); setShowProfileMenu(false); }}>
+                    <LayoutDashboard size={16} /> Overview
+                  </button>
+                  <button className="profile-dropdown-item" onClick={() => { navigate('/'); setShowProfileMenu(false); }}>
+                    <ArrowLeft size={16} /> Main Website
+                  </button>
+                  <div className="profile-dropdown-divider" />
+                  <button className="profile-dropdown-item logout-item" onClick={() => { setShowLogout(true); setShowProfileMenu(false); }}>
+                    <LogOut size={16} /> Logout
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </header>

@@ -111,6 +111,17 @@
   color: var(--text-gold);
 }
 
+.developer-credit a {
+  color: var(--text-gold);
+  font-weight: 600;
+  transition: var(--transition);
+}
+
+.developer-credit a:hover {
+  color: var(--primary);
+  text-decoration: underline;
+}
+
 @media (max-width: 992px) {
   .footer { padding-top: 60px; }
   .footer-grid {

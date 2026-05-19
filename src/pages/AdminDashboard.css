@@ -798,3 +798,57 @@
     width: auto;
   }
 }
+
+/* Search Filter Banner & No Results Styling */
+.search-filter-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 20px;
+  background: rgba(212, 175, 55, 0.08);
+  border: 1px solid var(--glass-border);
+  border-radius: 8px;
+  font-size: 0.9rem;
+  color: var(--text-ivory);
+}
+
+.search-filter-banner strong {
+  color: var(--text-gold);
+}
+
+.clear-search-btn {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--glass-border);
+  color: var(--text-gold);
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.clear-search-btn:hover {
+  background: var(--primary);
+  color: white;
+  border-color: transparent;
+}
+
+.no-results-card {
+  padding: 40px;
+  text-align: center;
+  border-radius: 12px;
+  margin-top: 20px;
+}
+
+.tag.status-confirmed {
+  background: rgba(76, 175, 80, 0.15);
+  color: #4CAF50;
+}
+
+.tag.status-pending {
+  background: rgba(255, 153, 51, 0.15);
+  color: var(--primary);
+}

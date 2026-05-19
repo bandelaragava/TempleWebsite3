@@ -130,6 +130,110 @@ const AdminDashboard = () => {
     { label: 'Active Devotees', value: usersData.length + 12497, icon: <Users size={20} />, color: '#4CAF50' }
   ];
 
+  const filteredProducts = useMemo(() => {
+    const products = localContent.store.products || [];
+    if (!globalSearch.trim()) return products;
+    const q = globalSearch.toLowerCase();
+    return products.filter(p => 
+      (p.name && p.name.toLowerCase().includes(q)) || 
+      (p.category && p.category.toLowerCase().includes(q))
+    );
+  }, [localContent.store.products, globalSearch]);
+
+  const filteredDonations = useMemo(() => {
+    const options = localContent.donations.options || [];
+    if (!globalSearch.trim()) return options;
+    const q = globalSearch.toLowerCase();
+    return options.filter(o => 
+      (o.label && o.label.toLowerCase().includes(q)) || 
+      (o.description && o.description.toLowerCase().includes(q))
+    );
+  }, [localContent.donations.options, globalSearch]);
+
+  const filteredPlaylist = useMemo(() => {
+    const playlist = localContent.playlist || [];
+    if (!globalSearch.trim()) return playlist;
+    const q = globalSearch.toLowerCase();
+    return playlist.filter(t => 
+      (t.title && t.title.toLowerCase().includes(q)) || 
+      (t.artist && t.artist.toLowerCase().includes(q))
+    );
+  }, [localContent.playlist, globalSearch]);
+
+  const filteredFestivals = useMemo(() => {
+    const festivals = localContent.festivals || [];
+    if (!globalSearch.trim()) return festivals;
+    const q = globalSearch.toLowerCase();
+    return festivals.filter(f => 
+      (f.name && f.name.toLowerCase().includes(q)) || 
+      (f.description && f.description.toLowerCase().includes(q))
+    );
+  }, [localContent.festivals, globalSearch]);
+
+  const filteredCameras = useMemo(() => {
+    const cameras = localContent.darshan.cameras || [];
+    if (!globalSearch.trim()) return cameras;
+    const q = globalSearch.toLowerCase();
+    return cameras.filter(c => 
+      (c.name && c.name.toLowerCase().includes(q)) || 
+      (c.location && c.location.toLowerCase().includes(q))
+    );
+  }, [localContent.darshan.cameras, globalSearch]);
+
+  const filteredSevas = useMemo(() => {
+    const sevas = localContent.sevas || [];
+    if (!globalSearch.trim()) return sevas;
+    const q = globalSearch.toLowerCase();
+    return sevas.filter(s => 
+      (s.name && s.name.toLowerCase().includes(q)) || 
+      (s.description && s.description.toLowerCase().includes(q))
+    );
+  }, [localContent.sevas, globalSearch]);
+
+  const filteredProblems = useMemo(() => {
+    const problems = localContent.aiGuide.problems || [];
+    if (!globalSearch.trim()) return problems;
+    const q = globalSearch.toLowerCase();
+    return problems.filter(p => 
+      (p.label && p.label.toLowerCase().includes(q)) || 
+      (p.remedy && p.remedy.toLowerCase().includes(q))
+    );
+  }, [localContent.aiGuide.problems, globalSearch]);
+
+  const filteredBookings = useMemo(() => {
+    if (!globalSearch.trim()) return bookingsData;
+    const q = globalSearch.toLowerCase();
+    return bookingsData.filter(b => 
+      (b.user && b.user.toLowerCase().includes(q)) || 
+      (b.seva && b.seva.toLowerCase().includes(q)) || 
+      (b.id && b.id.toLowerCase().includes(q)) || 
+      (b.status && b.status.toLowerCase().includes(q))
+    );
+  }, [bookingsData, globalSearch]);
+
+  const filteredUsers = useMemo(() => {
+    const query = userSearch.trim() || globalSearch.trim();
+    if (!query) return usersData;
+    const q = query.toLowerCase();
+    return usersData.filter(u => 
+      (u.name && u.name.toLowerCase().includes(q)) || 
+      (u.email && u.email.toLowerCase().includes(q)) ||
+      (u.id && u.id.toLowerCase().includes(q))
+    );
+  }, [usersData, userSearch, globalSearch]);
+
+  const renderSearchQueryBanner = () => {
+    if (!globalSearch.trim()) return null;
+    return (
+      <div className="search-filter-banner mb-20">
+        <span>Showing results for search: <strong>"{globalSearch}"</strong></span>
+        <button className="clear-search-btn" onClick={() => setGlobalSearch('')}>
+          <X size={14} /> Clear Search
+        </button>
+      </div>
+    );
+  };
+
   const handleOpenModal = (type, item = null) => {
     setModalType(type);
     setEditingItem(item);
@@ -195,6 +299,7 @@ const AdminDashboard = () => {
       case 'overview':
         return (
           <div className="tab-content fade-in">
+            {renderSearchQueryBanner()}
             <div className="stats-grid">
               {stats.map((stat, i) => (
                 <div key={i} className="stat-card glass-morphism">
@@ -223,14 +328,22 @@ const AdminDashboard = () => {
                     </tr>
                   </thead>
                   <tbody>
-                    {bookingsData.slice(0, 4).map(b => (
-                      <tr key={b.id}>
-                        <td>{b.id}</td>
-                        <td>{b.user}</td>
-                        <td>{b.seva}</td>
-                        <td>{b.date}</td>
+                    {filteredBookings.length === 0 ? (
+                      <tr>
+                        <td colSpan="4" className="text-center" style={{ padding: '20px', color: 'var(--text-dim)' }}>
+                          No matching bookings found.
+                        </td>
                       </tr>
-                    ))}
+                    ) : (
+                      filteredBookings.slice(0, 4).map(b => (
+                        <tr key={b.id}>
+                          <td>{b.id}</td>
+                          <td>{b.user}</td>
+                          <td>{b.seva}</td>
+                          <td>{b.date}</td>
+                        </tr>
+                      ))
+                    )}
                   </tbody>
                 </table>
               </div>
@@ -250,6 +363,47 @@ const AdminDashboard = () => {
           </div>
         );
 
+      case 'bookings':
+        return (
+          <div className="tab-content fade-in">
+            <div className="content-header">
+              <h2>All Seva Bookings</h2>
+            </div>
+            {renderSearchQueryBanner()}
+            <div className="table-card glass-morphism mt-20">
+              <table className="admin-table">
+                <thead>
+                  <tr><th>Booking ID</th><th>Devotee</th><th>Seva</th><th>Date</th><th>Status</th><th>Amount</th></tr>
+                </thead>
+                <tbody>
+                  {filteredBookings.length === 0 ? (
+                    <tr>
+                      <td colSpan="6" className="text-center" style={{ padding: '20px', color: 'var(--text-dim)' }}>
+                        No bookings match your search query.
+                      </td>
+                    </tr>
+                  ) : (
+                    filteredBookings.map(b => (
+                      <tr key={b.id}>
+                        <td>{b.id}</td>
+                        <td>{b.user}</td>
+                        <td>{b.seva}</td>
+                        <td>{b.date}</td>
+                        <td>
+                          <span className={`tag ${b.status.toLowerCase() === 'confirmed' ? 'status-confirmed' : 'status-pending'}`}>
+                            {b.status}
+                          </span>
+                        </td>
+                        <td>{b.amount}</td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        );
+
       case 'store':
         return (
           <div className="tab-content fade-in">
@@ -260,21 +414,29 @@ const AdminDashboard = () => {
               </div>
               <button className="btn-primary sm" onClick={() => handleOpenModal('product')}><Plus size={16} /> Add Product</button>
             </div>
-            <div className="product-admin-grid mt-20">
-              {localContent.store.products.map(p => (
-                <div key={p.id} className="admin-item-card glass-morphism">
-                  <div className="item-info">
-                    <h4>{p.name}</h4>
-                    <p>Stock: {p.stock} | Price: {p.price}</p>
-                    <span className="tag">{p.category}</span>
+            {renderSearchQueryBanner()}
+            {filteredProducts.length === 0 ? (
+              <div className="no-results-card glass-morphism text-center p-40">
+                <Search size={40} style={{ color: 'var(--text-gold)', marginBottom: '15px', opacity: 0.6 }} />
+                <p>No products match your search query.</p>
+              </div>
+            ) : (
+              <div className="product-admin-grid mt-20">
+                {filteredProducts.map(p => (
+                  <div key={p.id} className="admin-item-card glass-morphism">
+                    <div className="item-info">
+                      <h4>{p.name}</h4>
+                      <p>Stock: {p.stock} | Price: {p.price}</p>
+                      <span className="tag">{p.category}</span>
+                    </div>
+                    <div className="item-actions">
+                      <button className="btn-secondary sm" onClick={() => handleOpenModal('product', p)}>Edit</button>
+                      <button className="btn-danger sm" onClick={() => handleDeleteItem('product', p.id)}><X size={14} /></button>
+                    </div>
                   </div>
-                  <div className="item-actions">
-                    <button className="btn-secondary sm" onClick={() => handleOpenModal('product', p)}>Edit</button>
-                    <button className="btn-danger sm" onClick={() => handleDeleteItem('product', p.id)}><X size={14} /></button>
-                  </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </div>
         );
 
@@ -288,6 +450,7 @@ const AdminDashboard = () => {
               </div>
               <button className="btn-primary sm" onClick={() => handleOpenModal('donation')}><Plus size={16} /> Add Option</button>
             </div>
+            {renderSearchQueryBanner()}
             <div className="settings-options mt-20">
               <div className="table-card glass-morphism" style={{padding: '20px', marginBottom: '20px'}}>
                 <h3>Financial Summary</h3>
@@ -302,18 +465,25 @@ const AdminDashboard = () => {
                   <button className="btn-secondary sm">Update Total</button>
                 </div>
               </div>
-              <div className="grid">
-                {localContent.donations.options.map(opt => (
-                  <div key={opt.id} className="admin-item-card glass-morphism">
-                    <h4>{opt.label}</h4>
-                    <p>{opt.description}</p>
-                    <div className="item-actions mt-10">
-                      <button className="btn-secondary sm" onClick={() => handleOpenModal('donation', opt)}>Edit</button>
-                      <button className="btn-danger sm" onClick={() => handleDeleteItem('donation', opt.id)}><X size={14} /></button>
+              {filteredDonations.length === 0 ? (
+                <div className="no-results-card glass-morphism text-center p-40">
+                  <Search size={40} style={{ color: 'var(--text-gold)', marginBottom: '15px', opacity: 0.6 }} />
+                  <p>No donation options match your search query.</p>
+                </div>
+              ) : (
+                <div className="grid">
+                  {filteredDonations.map(opt => (
+                    <div key={opt.id} className="admin-item-card glass-morphism">
+                      <h4>{opt.label}</h4>
+                      <p>{opt.description}</p>
+                      <div className="item-actions mt-10">
+                        <button className="btn-secondary sm" onClick={() => handleOpenModal('donation', opt)}>Edit</button>
+                        <button className="btn-danger sm" onClick={() => handleDeleteItem('donation', opt.id)}><X size={14} /></button>
+                      </div>
                     </div>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         );
@@ -328,23 +498,32 @@ const AdminDashboard = () => {
               </div>
               <button className="btn-primary sm" onClick={() => handleOpenModal('track')}><Plus size={16} /> Add Track</button>
             </div>
+            {renderSearchQueryBanner()}
             <div className="table-card glass-morphism mt-20">
               <table className="admin-table">
                 <thead>
                   <tr><th>Title</th><th>Artist</th><th>Duration</th><th>Actions</th></tr>
                 </thead>
                 <tbody>
-                  {localContent.playlist.map(track => (
-                    <tr key={track.id}>
-                      <td>{track.title}</td>
-                      <td>{track.artist}</td>
-                      <td>{track.duration}</td>
-                      <td>
-                        <button className="icon-btn sm" onClick={() => handleOpenModal('track', track)}><FileText size={16} /></button>
-                        <button className="icon-btn sm danger" onClick={() => handleDeleteItem('track', track.id)}><X size={16} /></button>
+                  {filteredPlaylist.length === 0 ? (
+                    <tr>
+                      <td colSpan="4" className="text-center" style={{ padding: '20px', color: 'var(--text-dim)' }}>
+                        No tracks match your search query.
                       </td>
                     </tr>
-                  ))}
+                  ) : (
+                    filteredPlaylist.map(track => (
+                      <tr key={track.id}>
+                        <td>{track.title}</td>
+                        <td>{track.artist}</td>
+                        <td>{track.duration}</td>
+                        <td>
+                          <button className="icon-btn sm" onClick={() => handleOpenModal('track', track)}><FileText size={16} /></button>
+                          <button className="icon-btn sm danger" onClick={() => handleDeleteItem('track', track.id)}><X size={16} /></button>
+                        </td>
+                      </tr>
+                    ))
+                  )}
                 </tbody>
               </table>
             </div>
@@ -361,19 +540,27 @@ const AdminDashboard = () => {
               </div>
               <button className="btn-primary sm" onClick={() => handleOpenModal('festival')}><Plus size={16} /> Add Festival</button>
             </div>
-            <div className="grid mt-20">
-              {localContent.festivals.map(fest => (
-                <div key={fest.id} className="admin-item-card glass-morphism">
-                  <h4>{fest.name}</h4>
-                  <p className="gold-text">{fest.date}</p>
-                  <p>{fest.description}</p>
-                  <div className="item-actions mt-10">
-                    <button className="btn-secondary sm" onClick={() => handleOpenModal('festival', fest)}>Edit</button>
-                    <button className="btn-danger sm" onClick={() => handleDeleteItem('festival', fest.id)}><X size={14} /></button>
+            {renderSearchQueryBanner()}
+            {filteredFestivals.length === 0 ? (
+              <div className="no-results-card glass-morphism text-center p-40">
+                <Search size={40} style={{ color: 'var(--text-gold)', marginBottom: '15px', opacity: 0.6 }} />
+                <p>No festivals match your search query.</p>
+              </div>
+            ) : (
+              <div className="grid mt-20">
+                {filteredFestivals.map(fest => (
+                  <div key={fest.id} className="admin-item-card glass-morphism">
+                    <h4>{fest.name}</h4>
+                    <p className="gold-text">{fest.date}</p>
+                    <p>{fest.description}</p>
+                    <div className="item-actions mt-10">
+                      <button className="btn-secondary sm" onClick={() => handleOpenModal('festival', fest)}>Edit</button>
+                      <button className="btn-danger sm" onClick={() => handleDeleteItem('festival', fest.id)}><X size={14} /></button>
+                    </div>
                   </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </div>
         );
 
@@ -386,6 +573,7 @@ const AdminDashboard = () => {
                 {renderApplyButton('darshan')}
               </div>
             </div>
+            {renderSearchQueryBanner()}
             <div className="settings-options mt-20">
               <div className="table-card glass-morphism" style={{padding: '20px'}}>
                 <h3>Darshan Timings</h3>
@@ -412,21 +600,28 @@ const AdminDashboard = () => {
               <h3>Multi-Camera Angles</h3>
               <button className="btn-primary sm" onClick={() => handleOpenModal('camera')}><Plus size={16} /> Add Camera</button>
             </div>
-            <div className="grid mt-10">
-              {(localContent.darshan.cameras || []).map(cam => (
-                <div key={cam.id} className="admin-item-card glass-morphism">
-                  <div style={{display:'flex', gap:'10px', alignItems:'center'}}>
-                    <Camera size={20} />
-                    <h4>{cam.name}</h4>
+            {filteredCameras.length === 0 ? (
+              <div className="no-results-card glass-morphism text-center p-40">
+                <Search size={40} style={{ color: 'var(--text-gold)', marginBottom: '15px', opacity: 0.6 }} />
+                <p>No camera angles match your search query.</p>
+              </div>
+            ) : (
+              <div className="grid mt-10">
+                {filteredCameras.map(cam => (
+                  <div key={cam.id} className="admin-item-card glass-morphism">
+                    <div style={{display:'flex', gap:'10px', alignItems:'center'}}>
+                      <Camera size={20} />
+                      <h4>{cam.name}</h4>
+                    </div>
+                    <p style={{fontSize:'0.85rem', color:'var(--text-dim)'}}>{cam.location}</p>
+                    <div className="item-actions mt-10">
+                      <button className="btn-secondary sm" onClick={() => handleOpenModal('camera', cam)}>Edit</button>
+                      <button className="btn-danger sm" onClick={() => handleDeleteItem('camera', cam.id)}><X size={14} /></button>
+                    </div>
                   </div>
-                  <p style={{fontSize:'0.85rem', color:'var(--text-dim)'}}>{cam.location}</p>
-                  <div className="item-actions mt-10">
-                    <button className="btn-secondary sm" onClick={() => handleOpenModal('camera', cam)}>Edit</button>
-                    <button className="btn-danger sm" onClick={() => handleDeleteItem('camera', cam.id)}><X size={14} /></button>
-                  </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </div>
         );
 
@@ -440,19 +635,27 @@ const AdminDashboard = () => {
               </div>
               <button className="btn-primary sm" onClick={() => handleOpenModal('seva')}><Plus size={16} /> Add Seva</button>
             </div>
-            <div className="grid mt-20">
-              {localContent.sevas.map(s => (
-                <div key={s.id} className="admin-item-card glass-morphism">
-                  <h4>{s.name}</h4>
-                  <p className="price">{s.price}</p>
-                  <p>{s.description}</p>
-                  <div className="item-actions mt-10">
-                    <button className="btn-secondary sm" onClick={() => handleOpenModal('seva', s)}>Edit</button>
-                    <button className="btn-danger sm" onClick={() => handleDeleteItem('seva', s.id)}><X size={14} /></button>
+            {renderSearchQueryBanner()}
+            {filteredSevas.length === 0 ? (
+              <div className="no-results-card glass-morphism text-center p-40">
+                <Search size={40} style={{ color: 'var(--text-gold)', marginBottom: '15px', opacity: 0.6 }} />
+                <p>No sevas match your search query.</p>
+              </div>
+            ) : (
+              <div className="grid mt-20">
+                {filteredSevas.map(s => (
+                  <div key={s.id} className="admin-item-card glass-morphism">
+                    <h4>{s.name}</h4>
+                    <p className="price">{s.price}</p>
+                    <p>{s.description}</p>
+                    <div className="item-actions mt-10">
+                      <button className="btn-secondary sm" onClick={() => handleOpenModal('seva', s)}>Edit</button>
+                      <button className="btn-danger sm" onClick={() => handleDeleteItem('seva', s.id)}><X size={14} /></button>
+                    </div>
                   </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </div>
         );
 
@@ -465,6 +668,7 @@ const AdminDashboard = () => {
                 {renderApplyButton('aiGuide')}
               </div>
             </div>
+            {renderSearchQueryBanner()}
             <div className="table-card glass-morphism mt-20" style={{padding:'20px'}}>
               <div className="admin-form-group">
                 <label>System Prompt (Personality)</label>
@@ -490,21 +694,28 @@ const AdminDashboard = () => {
               <h3>Problem Remedies</h3>
               <button className="btn-primary sm" onClick={() => handleOpenModal('problem')}><Plus size={16} /> Add Problem</button>
             </div>
-            <div className="grid mt-10">
-              {(localContent.aiGuide.problems || []).map(p => (
-                <div key={p.id} className="admin-item-card glass-morphism">
-                  <div style={{display:'flex', gap:'10px', alignItems:'center'}}>
-                    <span style={{fontSize:'1.5rem'}}>{p.icon || '🕉️'}</span>
-                    <h4>{p.label}</h4>
+            {filteredProblems.length === 0 ? (
+              <div className="no-results-card glass-morphism text-center p-40">
+                <Search size={40} style={{ color: 'var(--text-gold)', marginBottom: '15px', opacity: 0.6 }} />
+                <p>No problem remedies match your search query.</p>
+              </div>
+            ) : (
+              <div className="grid mt-10">
+                {filteredProblems.map(p => (
+                  <div key={p.id} className="admin-item-card glass-morphism">
+                    <div style={{display:'flex', gap:'10px', alignItems:'center'}}>
+                      <span style={{fontSize:'1.5rem'}}>{p.icon || '🕉️'}</span>
+                      <h4>{p.label}</h4>
+                    </div>
+                    <p style={{fontSize:'0.85rem', color:'var(--text-dim)'}}>{p.remedy}</p>
+                    <div className="item-actions mt-10">
+                      <button className="btn-secondary sm" onClick={() => handleOpenModal('problem', p)}>Edit</button>
+                      <button className="btn-danger sm" onClick={() => handleDeleteItem('problem', p.id)}><X size={14} /></button>
+                    </div>
                   </div>
-                  <p style={{fontSize:'0.85rem', color:'var(--text-dim)'}}>{p.remedy}</p>
-                  <div className="item-actions mt-10">
-                    <button className="btn-secondary sm" onClick={() => handleOpenModal('problem', p)}>Edit</button>
-                    <button className="btn-danger sm" onClick={() => handleDeleteItem('problem', p.id)}><X size={14} /></button>
-                  </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </div>
         );
 
@@ -517,6 +728,7 @@ const AdminDashboard = () => {
                 {renderApplyButton('contact')}
               </div>
             </div>
+            {renderSearchQueryBanner()}
             <div className="table-card glass-morphism mt-20" style={{padding:'20px'}}>
               <div className="admin-form-group">
                 <label>Temple Email</label>
@@ -544,21 +756,30 @@ const AdminDashboard = () => {
                 <input type="text" placeholder="Find devotee..." value={userSearch} onChange={e => setUserSearch(e.target.value)} />
               </div>
             </div>
+            {renderSearchQueryBanner()}
             <div className="table-card glass-morphism mt-20">
                <table className="admin-table">
                 <thead>
                   <tr><th>User ID</th><th>Name</th><th>Email</th><th>Last Visit</th><th>Total Sevas</th></tr>
                 </thead>
                 <tbody>
-                  {usersData.map(u => (
-                    <tr key={u.id}>
-                      <td>{u.id}</td>
-                      <td>{u.name}</td>
-                      <td>{u.email}</td>
-                      <td>{u.lastVisit}</td>
-                      <td>{u.sevas}</td>
+                  {filteredUsers.length === 0 ? (
+                    <tr>
+                      <td colSpan="5" className="text-center" style={{ padding: '20px', color: 'var(--text-dim)' }}>
+                        No devotees match your search query.
+                      </td>
                     </tr>
-                  ))}
+                  ) : (
+                    filteredUsers.map(u => (
+                      <tr key={u.id}>
+                        <td>{u.id}</td>
+                        <td>{u.name}</td>
+                        <td>{u.email}</td>
+                        <td>{u.lastVisit}</td>
+                        <td>{u.sevas}</td>
+                      </tr>
+                    ))
+                  )}
                 </tbody>
               </table>
             </div>

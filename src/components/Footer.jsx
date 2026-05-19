@@ -68,6 +68,12 @@ const Footer = () => {
       <div className="footer-bottom">
         <div className="container">
           <p>&copy; 2026 Shiva Shakti Mandir Trust. All Rights Reserved.</p>
+          <p className="developer-credit">
+            Developed by{' '}
+            <a href="https://futureinvo.com/" target="_blank" rel="noopener noreferrer">
+              Future Invo Solutions
+            </a>
+          </p>
           <div className="bottom-links">
             <Link to="/privacy">Privacy Policy</Link>
             <Link to="/terms">Terms of Service</Link>
